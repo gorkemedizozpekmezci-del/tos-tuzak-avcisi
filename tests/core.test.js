@@ -60,9 +60,11 @@ test('doğrulama: şema dışı kategori, önem ve eksik alanlar reddedilir; nes
 test('skor deterministik: LLM skor veremez, aynı maddeler hep aynı skoru verir', () => {
   const v = verifyModelOutput(good, TOS);
   const s = scoreClauses(v.clauses);
-  assert.equal(s, Math.min(100, 22 + 22 + 12 + 12 + 22 + 22));
+  assert.equal(s, Math.round((100 * (22 + 22 + 12 + 12 + 22 + 22)) / 220)); // kategori başına en yüksek önem, 10 kategori × 22
+  const extra = [...v.clauses, { ...v.clauses[0], quote: 'aynı kategoride ikinci madde' }];
+  assert.equal(scoreClauses(extra), s, 'aynı kategoride ek madde skoru şişirmez (v1 hatası: gerçek metinler hep 100)');
   assert.equal(scoreClauses([...v.clauses].reverse()), s);
-  assert.equal(levelOf(s), 'yüksek');
+  assert.equal(levelOf(s), 'orta');
   assert.ok(!('risk_score' in RESPONSE_SCHEMA.properties), 'şemada skor alanı yok');
 });
 
@@ -151,4 +153,27 @@ test('kural tarayıcı Türkçe ekli kelimelerde de çalışır; sözleşme dili
   const kargo = 'Bu sözleşme, üyelik programına katılan üye ile şirket arasındaki hak ve yükümlülükleri düzenler. Yıllık üyelik ücreti peşin tahsil edilir. İptallerde ücret iade edilmez. Gecikmelerden şirket sorumlu tutulamaz.';
   assert.ok(legalScore(kargo) >= 3);
   assert.ok(legalScore('Bugün kahve demlemenin üç yolunu deneyeceğiz.') < 3);
+});
+
+test('v2 bölümleme: uzun metin bölünür, her bölüm ayrı sorulur, maddeler birleşir ve örtüşenler tekilleşir', async () => {
+  const { chunkText } = await import('../extension/core/analyze.js');
+  const long = (TOS + '\n').repeat(40);
+  const parts = chunkText(long, 14000);
+  assert.ok(parts.length >= 2 && parts.every((p) => p.length <= 14000));
+  assert.equal(parts.join('\n').replace(/\s+/g, ''), long.replace(/\s+/g, ''), 'hiçbir metin kaybolmaz');
+  let calls = 0;
+  const r = await analyzeDocument(doc(long), { ask: async (s, u) => { calls++; assert.match(u, /bölümüdür/); return fakeAsk(good)(); } });
+  assert.equal(calls, parts.length);
+  assert.equal(r.report.clauses.length, 6, 'aynı alıntılar her bölümden gelse de bir kez sayılır');
+  assert.equal(r.report.stats.chunks, parts.length);
+});
+
+test('v2 kısmi hata: bir bölüm başarısız olursa rapor yine çıkar ama "belirsiz" olur', async () => {
+  const long = (TOS + '\n').repeat(40);
+  let n = 0;
+  const ask = async () => { n++; if (n === 2) throw Object.assign(new Error('x'), { status: 503 }); return fakeAsk(good)(); };
+  const r = await analyzeDocument(doc(long), { ask });
+  assert.equal(r.ok, true);
+  assert.equal(r.report.status, 'belirsiz');
+  assert.match(r.report.reasons.join(' '), /bölümü incelenemedi/);
 });

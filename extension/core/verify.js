@@ -1,5 +1,5 @@
 // Deterministik doğrulama + skor. LLM'in söylediği hiçbir şey alıntısı belgede bulunmadan rapora girmez.
-import { CATEGORIES, CATEGORY_LABELS, DOC_TYPES, MAX_CLAUSES, SECURITY_CATEGORY, SEVERITIES } from './schema.js';
+import { CATEGORIES, CATEGORY_LABELS, DOC_TYPES, MAX_REPORT_CLAUSES, SECURITY_CATEGORY, SEVERITIES } from './schema.js';
 import { locateQuote, normalize } from './text.js';
 
 export const WEIGHTS = { dusuk: 5, orta: 12, yuksek: 22 };
@@ -18,7 +18,7 @@ export function verifyModelOutput(raw, documentText) {
   const normDoc = normalize(documentText);
   const accepted = [], rejected = [];
   const seen = new Set();
-  for (const c of raw.clauses.slice(0, MAX_CLAUSES * 2)) {
+  for (const c of raw.clauses.slice(0, MAX_REPORT_CLAUSES * 2)) {
     const quote = typeof c?.quote === 'string' ? c.quote.trim() : '';
     const reject = (reason) => rejected.push({ quote: quote.slice(0, 200), category: c?.category ?? null, reason });
     if (!(c?.category in CATEGORIES)) { reject('bilinmeyen kategori'); continue; }
@@ -29,9 +29,10 @@ export function verifyModelOutput(raw, documentText) {
     const at = locateQuote(normDoc, quote);
     if (at < 0) { reject('alıntı belgede bulunamadı'); continue; }
     const key = normalize(quote);
-    if (seen.has(key)) { reject('yinelenen alıntı'); continue; }
+    const end = at + key.length;
+    if (seen.has(key) || accepted.some((a) => at < a.end && a.at < end)) { reject('yinelenen alıntı'); continue; }
     seen.add(key);
-    accepted.push({ category: c.category, severity: c.severity, quote, explanation: c.explanation_tr.trim(), at, source: 'model' });
+    accepted.push({ category: c.category, severity: c.severity, quote, explanation: c.explanation_tr.trim(), at, end, source: 'model' });
   }
   accepted.sort((a, b) => a.at - b.at);
   return {
@@ -40,22 +41,27 @@ export function verifyModelOutput(raw, documentText) {
     documentType: raw.document_type,
     confidence: raw.confidence,
     summary: isStr(raw.summary_tr, 600) ? raw.summary_tr.trim() : '',
-    clauses: accepted.slice(0, MAX_CLAUSES),
+    clauses: accepted.slice(0, MAX_REPORT_CLAUSES),
     rejected,
   };
 }
 
-/** Skor: doğrulanmış maddelerden. Aynı kategorideki ek maddeler yarım ağırlık sayılır. 0-100. */
+/**
+ * Skor (v2): her kategori, içindeki EN YÜKSEK önem derecesiyle BİR KEZ sayılır; 10 kategorinin hepsi "yüksek"
+ * olsaydı 100 olurdu. v1 madde sayısını topluyordu ve eval'de 5 gerçek metnin hepsi 100'e doymuştu.
+ * Yapay zekâyı yönlendirme girişimi (güvenlik bulgusu) ayrıca +30 ekler.
+ */
+export const SECURITY_BONUS = 30;
 export function scoreClauses(clauses) {
-  const byCat = new Map();
-  let score = 0;
-  const sorted = [...clauses].sort((a, b) => WEIGHTS[b.severity] - WEIGHTS[a.severity]);
-  for (const c of sorted) {
-    const n = byCat.get(c.category) || 0;
-    score += n === 0 ? WEIGHTS[c.severity] : WEIGHTS[c.severity] / 2;
-    byCat.set(c.category, n + 1);
+  const catMax = new Map();
+  let security = false;
+  for (const c of clauses) {
+    if (c.category === SECURITY_CATEGORY) { security = true; continue; }
+    catMax.set(c.category, Math.max(catMax.get(c.category) || 0, WEIGHTS[c.severity]));
   }
-  return Math.min(100, Math.round(score));
+  const full = Object.keys(CATEGORIES).length * WEIGHTS.yuksek;
+  const base = (100 * [...catMax.values()].reduce((a, b) => a + b, 0)) / full;
+  return Math.min(100, Math.round(base + (security ? SECURITY_BONUS : 0)));
 }
 
 export const levelOf = (score) => (score < 25 ? 'düşük' : score < 55 ? 'orta' : 'yüksek');
@@ -102,7 +108,12 @@ export function buildReport({ doc, verified, heuristics, injections, legal, late
   if (verified.rejected.length >= 2 && verified.rejected.length / claimed > 0.34) {
     reasons.push(`Modelin ${verified.rejected.length}/${claimed} iddiası metinde bulunamadığı için atıldı.`);
   }
-  if (missed.length >= 3) reasons.push(`Kural tabanlı tarayıcı, modelin raporlamadığı ${missed.length} olası madde buldu (aşağıda).`);
+  // v2: kural tarayıcısının kesinliği düşük (eval: %36), bu yüzden tek tek aday sayısı değil, modelin HİÇ madde
+  // raporlamadığı kategorilerde aday bulunması belirsizlik sayılır.
+  const modelCats = new Set(verified.clauses.map((c) => c.category));
+  const uncovered = [...new Set(missed.map((m) => m.category))].filter((c) => !modelCats.has(c));
+  if (uncovered.length >= 2) reasons.push(`Kural tabanlı tarayıcı, modelin hiç madde raporlamadığı ${uncovered.length} kategoride olası madde buldu: ${uncovered.map((c) => CATEGORY_LABELS[c]).join(', ')}.`);
+  if (doc.failedChunks) reasons.push(`Metnin ${doc.failedChunks}/${doc.chunks} bölümü incelenemedi (yapay zekâ hatası).`);
   if (doc.truncated) warnings.push('Metin uzun; yalnızca ilk 60.000 karakteri incelendi.');
   if (verified.rejected.length) warnings.push(`${verified.rejected.length} iddia alıntısı doğrulanamadığı için rapordan çıkarıldı.`);
   if (injections.length) warnings.push('Sayfada yapay zekâyı yönlendirmeye çalışan bir talimat bulundu; uygulanmadı.');
@@ -114,7 +125,7 @@ export function buildReport({ doc, verified, heuristics, injections, legal, late
     level: levelOf(score),
     documentType: verified.documentType,
     summary: verified.summary,
-    clauses: clauses.map(({ at, ...c }) => c),
+    clauses: clauses.map(({ at, end, ...c }) => c),
     missed: missed.slice(0, 8),
     rejected: verified.rejected,
     reasons,
@@ -123,6 +134,7 @@ export function buildReport({ doc, verified, heuristics, injections, legal, late
       chars: doc.chars,
       truncated: !!doc.truncated,
       modelClaims: claimed,
+      chunks: doc.chunks ?? 1,
       verified: verified.clauses.length,
       rejected: verified.rejected.length,
       latencyMs,

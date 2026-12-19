@@ -19,7 +19,8 @@ export const CATEGORY_LABELS = { ...CATEGORIES, [SECURITY_CATEGORY]: 'Yapay zek�
 export const SEVERITIES = ['dusuk', 'orta', 'yuksek'];
 export const SEVERITY_LABELS = { dusuk: 'Düşük', orta: 'Orta', yuksek: 'Yüksek' };
 export const DOC_TYPES = ['kullanim_kosullari', 'gizlilik_politikasi', 'abonelik_sartlari', 'diger'];
-export const MAX_CLAUSES = 12;
+export const MAX_CLAUSES = 15; // bölüm (chunk) başına
+export const MAX_REPORT_CLAUSES = 30;
 
 /** Gemini responseSchema (OpenAPI alt kümesi). */
 export const RESPONSE_SCHEMA = {

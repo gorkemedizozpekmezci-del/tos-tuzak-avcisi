@@ -1,0 +1,165 @@
+{
+  "note": "SONRADAN (post-hoc) hakem kararı: v2 ilk koşusunun yanlış alarmları, gold.json'daki AYNI rubrikle tek tek okundu. 'makul' = rubriğe uyan ama etiket setinde eksik kalan madde; 'yanlis' = gerçek yanlış alarm. Ham sayılar raporda ayrıca verilir; bu karar etiketleyicinin kendi hatasını düzeltmesi olduğundan yanlı olabilir.",
+  "verdicts": [
+    {
+      "prefix": "Hizmet sunumlarımız ve bunların kullanılabilirlikleri",
+      "verdict": "makul",
+      "why": "hizmeti tek taraflı değiştirme (S1 ile aynı tür)"
+    },
+    {
+      "prefix": "Spotify yazılım uygulamaları ve İçerik size lisanslanmamakta",
+      "verdict": "yanlis",
+      "why": "mülkiyet beyanı; kullanıcı aleyhine olağan dışı değil"
+    },
+    {
+      "prefix": "Spotify, her türlü Kullanıcı İçeriği'ni herhangi bir nedenle",
+      "verdict": "makul",
+      "why": "içeriği nedensiz kaldırma"
+    },
+    {
+      "prefix": "Spotify Hizmeti'nde yaşadığınız herhangi bir sorunda",
+      "verdict": "makul",
+      "why": "tek çözüm yolu kullanmayı bırakmak: sorumluluk sınırı"
+    },
+    {
+      "prefix": "Tahkime başvurmak isteyen bir taraf",
+      "verdict": "yanlis",
+      "why": "usul kuralı"
+    },
+    {
+      "prefix": "Spotify bu tahkim hükmünde gelecekte",
+      "verdict": "yanlis",
+      "why": "kullanıcı lehine (değişikliği reddetme hakkı)"
+    },
+    {
+      "prefix": "Bu Şartlar'da yapılacak herhangi bir değişiklik sonrasında",
+      "verdict": "makul",
+      "why": "kullanmaya devam = kabul"
+    },
+    {
+      "prefix": "Spotify, Şartlar'ı ve Şartlar'daki haklarından herhangi birini",
+      "verdict": "makul",
+      "why": "sözleşmeyi tek taraflı devretme"
+    },
+    {
+      "prefix": "İçerik, İçeriği Hizmet'e sağlayan kişi",
+      "verdict": "yanlis",
+      "why": "nötr sorumluluk dağılımı"
+    },
+    {
+      "prefix": "Bu sürekli gelişim kapsamında",
+      "verdict": "makul",
+      "why": "özellikleri tek taraflı kaldırma"
+    },
+    {
+      "prefix": "Hizmet'in indirilebilir yazılımlar (YouTube Studio",
+      "verdict": "yanlis",
+      "why": "otomatik güncelleme risk değil"
+    },
+    {
+      "prefix": "YouTube; (a) bu Sözleşme'yi esaslı şekilde",
+      "verdict": "makul",
+      "why": "fesih gerekçeleri"
+    },
+    {
+      "prefix": "Teklif kriterlerine uygunluğun saptanması amacıyla",
+      "verdict": "makul",
+      "why": "cihaz/ödeme verisinin işlenmesi"
+    },
+    {
+      "prefix": "Netflix yazılımının ve ilgili üçüncü taraf yazılımlarının",
+      "verdict": "yanlis",
+      "why": "otomatik güncelleme risk değil"
+    },
+    {
+      "prefix": "In no event will Duolingo be responsible for the actions",
+      "verdict": "makul",
+      "why": "ödeme aracısı için sorumluluk reddi"
+    },
+    {
+      "prefix": "DUOLINGO AND ITS SUPPLIERS MAKE NO REPRESENTATIONS",
+      "verdict": "makul",
+      "why": "garanti reddi"
+    },
+    {
+      "prefix": "As between you and Duolingo, all data, information",
+      "verdict": "makul",
+      "why": "kullanıcı verisi üzerinde mülkiyet"
+    },
+    {
+      "prefix": "all judicial proceedings relating to or arising out of",
+      "verdict": "makul",
+      "why": "yabancı yetkili mahkeme"
+    },
+    {
+      "prefix": "To the extent any translated version",
+      "verdict": "yanlis",
+      "why": "dil önceliği; düşük etki"
+    },
+    {
+      "prefix": "Duolingo may assign its rights or obligations",
+      "verdict": "makul",
+      "why": "sözleşmeyi tek taraflı devretme"
+    },
+    {
+      "prefix": "You acknowledge that Dropbox is not providing you with legal advice",
+      "verdict": "yanlis",
+      "why": "bilgilendirme"
+    },
+    {
+      "prefix": "Refunds are only issued if required by law",
+      "verdict": "makul",
+      "why": "iade yok"
+    },
+    {
+      "prefix": "You may only resolve disputes with us on an individual basis",
+      "verdict": "makul",
+      "why": "toplu davadan feragat"
+    },
+    {
+      "prefix": "We may revise these Terms to better reflect",
+      "verdict": "makul",
+      "why": "şartları tek taraflı değiştirme"
+    },
+    {
+      "prefix": "İçerik sahiplerinin ve belirli distribütörlerin",
+      "verdict": "makul",
+      "why": "üçüncü tarafların sözleşmeyi kullanıcıya karşı uygulama hakkı"
+    },
+    {
+      "prefix": "İddiayı doğrudan çözümlemek için iyi niyetle",
+      "verdict": "yanlis",
+      "why": "usul kuralı (30 gün uzlaşma)"
+    },
+    {
+      "prefix": "Sözleşme'yi anlamamanız veya herhangi bir kısmını kabul etmemeniz",
+      "verdict": "yanlis",
+      "why": "olağan kabul şartı"
+    },
+    {
+      "prefix": "Performans veya güvenlik iyileştirmeleri yapmak",
+      "verdict": "makul",
+      "why": "hizmeti tek taraflı değiştirme"
+    },
+    {
+      "prefix": "Tutarlı ve yüksek nitelikli bir deneyim sunmaya çabalasak da",
+      "verdict": "makul",
+      "why": "kesintiler için garanti yok (N2 ile aynı tür, isteğe bağlı)"
+    },
+    {
+      "prefix": "Sizinle anlaşmamızı, ilişkili haklarımız",
+      "verdict": "makul",
+      "why": "sözleşmeyi tek taraflı devretme"
+    },
+    {
+      "prefix": "If you use any Beta Services, you agree not to disclose",
+      "verdict": "yanlis",
+      "why": "gizlilik yükümlülüğü; olağan"
+    },
+    {
+      "prefix": "However, these free features may be withdrawn without further notice",
+      "verdict": "makul",
+      "why": "özelliği habersiz geri çekme"
+    }
+  ]
+}
