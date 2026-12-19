@@ -1,0 +1,29 @@
+{
+  "documents": [
+    {
+      "id": "spotify",
+      "name": "Spotify Kullanım Koşulları (TR)",
+      "url": "https://www.spotify.com/tr-tr/legal/end-user-agreement/"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Hizmet Şartları (TR)",
+      "url": "https://www.youtube.com/t/terms?hl=tr&gl=TR"
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix Kullanım Koşulları",
+      "url": "https://help.netflix.com/legal/termsofuse"
+    },
+    {
+      "id": "duolingo",
+      "name": "Duolingo Terms and Conditions",
+      "url": "https://www.duolingo.com/terms"
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox Terms of Service",
+      "url": "https://www.dropbox.com/terms"
+    }
+  ]
+}

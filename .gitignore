@@ -6,3 +6,4 @@ eval/cache/
 cypress/videos/
 cypress/screenshots/
 cypress.env.json
+eval/results/

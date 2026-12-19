@@ -59,7 +59,10 @@
       if (why) hidden.push({ text: text.slice(0, 500), why });
     }
     let visible = (root.innerText || '').replace(/\u00a0/g, ' ');
-    for (const h of hidden) visible = visible.replace(h.text, ' ');
+    // Yalnızca uzun gizli parçalar görünür metinden çıkarılır: kısa parçaları (menü bağlantısı, ekran okuyucu etiketi)
+    // metinden silmek, aynı kelimenin asıl sözleşmedeki ilk geçişini de silebiliyordu (eval'de yakalanan hata).
+    // Kısa ya da uzun, tüm gizli parçalar injection taramasına girer.
+    for (const h of hidden) if (h.text.length >= 40) visible = visible.replace(h.text, ' ');
     visible = visible.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim();
     const truncated = visible.length > MAX_CHARS;
     const h1 = doc.querySelector('h1')?.innerText || '';
