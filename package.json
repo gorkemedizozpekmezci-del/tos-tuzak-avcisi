@@ -1,0 +1,16 @@
+{
+  "name": "tos-tuzak-avcisi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sözleşme Tuzağı Avcısı: ToS / gizlilik / abonelik metinleri için alıntı-doğrulamalı risk raporu çıkaran Chrome uzantısı",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "eval": "node eval/run.mjs",
+    "demo-site": "node demo-site/serve.mjs",
+    "cy:run": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "^14.5.4"
+  }
+}
